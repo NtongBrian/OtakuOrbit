@@ -1,0 +1,131 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Otaku Orbit Admin</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" />
+
+    <style>
+        .admin-content .card .form-label {
+            color: #212529;
+        }
+        body {
+            background-color: #f4f6f9;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .admin-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background-color: #343a40;
+            color: #fff;
+            padding-top: 20px;
+            overflow-y: auto;
+        }
+
+            .admin-sidebar .sidebar-item {
+                padding: 12px 22px;
+                color: #dcdcdc;
+                font-size: 15px;
+                text-decoration: none;
+                display: block;
+            }
+
+                .admin-sidebar .sidebar-item:hover {
+                    background-color: #495057;
+                    color: #fff;
+                }
+
+            .admin-sidebar .active {
+                background-color: #007bff;
+                color: #fff !important;
+            }
+
+        /* Main Content */
+        .admin-content {
+            margin-left: 250px;
+            padding: 25px;
+            min-height: 100vh;
+        }
+
+        .top-nav {
+            background: #ffffff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+        <div class="sidebar-header px-3 mb-3">
+            <h4><i class="fas fa-crown"></i> Otaku Orbit</h4>
+            <hr class="bg-light">
+        </div>
+
+        <nav class="nav flex-column">
+            <a class="sidebar-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")" href="/Admin/Dashboard">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a class="sidebar-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Products" ? "active" : "")" href="/Admin/Products">
+                <i class="fas fa-box"></i> Products
+            </a>
+            <a class="sidebar-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Orders" ? "active" : "")" href="/Admin/Orders">
+                <i class="fas fa-shopping-bag"></i> Orders
+            </a>
+            <a class="sidebar-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Categories" ? "active" : "")" href="/Admin/Categories">
+                <i class="fas fa-tags"></i> Categories
+            </a>
+
+            <hr class="bg-light">
+
+            <a class="sidebar-item" href="/">
+                <i class="fas fa-store"></i> View Store
+            </a>
+
+            <a href="javascript:void(0);" class="sidebar-item"
+               onclick="document.getElementById('logoutForm').submit();">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+
+            <form id="logoutForm" method="post" action="/Auth/Logout" style="display:none;"></form>
+
+
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="admin-content">
+        <div class="top-nav d-flex justify-content-between align-items-center">
+            <h5 class="m-0"><i class="fas fa-user-shield"></i> Admin Panel</h5>
+            <a href="/" class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-external-link-alt"></i> Go to Store
+            </a>
+        </div>
+
+        <main>
+            @RenderBody()
+        </main>
+
+        <footer class="mt-4 pt-3 border-top">
+            <p class="text-muted">&copy; 2024 Otaku Orbit - Admin Panel</p>
+        </footer>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

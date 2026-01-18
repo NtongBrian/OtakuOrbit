@@ -1,0 +1,131 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+
+    <h2 class="mb-4"><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h2>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-4">
+
+        <!-- Total Products -->
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 text-white bg-primary h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-uppercase small">Total Products</h6>
+                    <h2 class="fw-bold">@ViewData["TotalProducts"]</h2>
+                    <a href="/Admin/Products" class="text-white">Manage Products →</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Categories -->
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 text-white bg-warning h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-uppercase small">Total Categories</h6>
+                    <h2 class="fw-bold">@ViewData["TotalCategories"]</h2>
+                    <a href="/Admin/Categories" class="text-white">Manage Categories →</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Orders -->
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 text-white bg-success h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-uppercase small">Total Orders</h6>
+                    <h2 class="fw-bold">@ViewData["TotalOrders"]</h2>
+                    <a href="/Admin/Orders" class="text-white">View Orders →</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Revenue -->
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 text-white bg-info h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-uppercase small">Total Revenue</h6>
+                    <h2 class="fw-bold">
+                        @(((decimal)ViewData["TotalRevenue"]).ToString("C"))
+                    </h2>
+                    <span class="small text-white-50">Updated automatically</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Optional Extra Stats -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="text-uppercase small">Featured Products</h6>
+                    <h3 class="fw-bold">@ViewData["FeaturedProducts"]</h3>
+                    <span class="text-muted">Products marked as featured</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="text-uppercase small">Limited Edition Items</h6>
+                    <h3 class="fw-bold">@ViewData["LimitedEdition"]</h3>
+                    <span class="text-muted">Collector & premium items</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row text-center">
+
+                <div class="col-md-3 mb-3">
+                    <a href="/Admin/Products/Create" class="btn btn-primary w-100">
+                        <i class="fas fa-plus"></i> Add Product
+                    </a>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <a href="/Admin/Orders" class="btn btn-success w-100">
+                        <i class="fas fa-shopping-bag"></i> Manage Orders
+                    </a>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <a href="/Admin/Categories" class="btn btn-warning w-100">
+                        <i class="fas fa-tags"></i> Manage Categories
+                    </a>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <a href="/" class="btn btn-secondary w-100">
+                        <i class="fas fa-store"></i> View Store
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 10px;
+    }
+
+        .card h2, .card h3 {
+            margin: 0;
+        }
+</style>

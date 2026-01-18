@@ -1,0 +1,185 @@
+﻿@model OtakuOrbit.Models.Product
+
+@{
+    ViewData["Title"] = "Create Product";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+
+    <h2 class="mb-4"><i class="fas fa-plus"></i> Add New Product</h2>
+
+    <a href="/Admin/Products" class="btn btn-secondary mb-3">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            <form asp-action="Create" enctype="multipart/form-data" method="post">
+                @Html.AntiForgeryToken()
+                @* Custom Validation Error Display *@
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger">
+                        <strong>⚠️ Please fix the following errors:</strong>
+                        <ul class="mt-2 mb-0">
+                            @foreach (var entry in ViewData.ModelState)
+                            {
+                                foreach (var error in entry.Value.Errors)
+                                {
+                                    <li>@error.ErrorMessage</li>
+                                }
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <!-- Product Name -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Product Name</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <!-- Description -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Description</label>
+                    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+
+                <!-- Product Type -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Product Type</label>
+                    <input asp-for="ProductType" class="form-control" />
+                    <span asp-validation-for="ProductType" class="text-danger small"></span>
+                </div>
+
+                <!-- Category -->
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Category</label>
+                    <select asp-for="CategoryId" class="form-select"
+                            asp-items="@(new SelectList(ViewData["Categories"] as List<OtakuOrbit.Models.Category>, "Id", "Name"))">
+                        <option value="">-- Select Category --</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                </div>
+
+                <!-- Anime Series -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Anime Series (Optional)</label>
+                    <select asp-for="AnimeSeriesId" class="form-select"
+                            asp-items="@(new SelectList(ViewData["AnimeSeries"] as List<OtakuOrbit.Models.AnimeSeries>, "Id", "Title"))">
+                        <option value="">-- Select Anime Series --</option>
+                    </select>
+                </div>
+
+
+                <!-- Price -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Price ($)</label>
+                    <input asp-for="Price" class="form-control" />
+                    <span asp-validation-for="Price" class="text-danger small"></span>
+                </div>
+
+                <!-- Stock Quantity -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Stock Quantity</label>
+                    <input asp-for="StockQuantity" class="form-control" />
+                    <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+                </div>
+
+                <!-- Size -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Size</label>
+                    <input asp-for="Size" class="form-control" />
+                </div>
+
+                <!-- Color -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Color</label>
+                    <input asp-for="Color" class="form-control" />
+                </div>
+
+                <!-- Material -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Material</label>
+                    <input asp-for="Material" class="form-control" />
+                </div>
+
+                <!-- Manufacturer -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Brand / Manufacturer</label>
+                    <input asp-for="Manufacturer" class="form-control" />
+                </div>
+
+                <!-- Release Date -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Release Date</label>
+                    <input asp-for="ReleaseDate" type="date" class="form-control" />
+                </div>
+
+                <!-- Image Upload -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Product Image</label>
+                    <input asp-for="ImageFile" type="file" class="form-control" />
+                </div>
+
+                <!-- Flags -->
+                <!-- Flags -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold d-block">Product Flags</label>
+
+                    <div class="row g-3">
+
+                        <!-- Featured -->
+                        <div class="col-md-4">
+                            <div class="form-check form-switch">
+                                <input asp-for="IsFeatured" class="form-check-input" />
+                                <label asp-for="IsFeatured" class="form-check-label">
+                                    Mark as Featured
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Limited Edition -->
+                        <div class="col-md-4">
+                            <div class="form-check form-switch">
+                                <input asp-for="IsLimitedEdition" class="form-check-input" />
+                                <label asp-for="IsLimitedEdition" class="form-check-label">
+                                    Limited Edition
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Pre-Order -->
+                        <div class="col-md-4">
+                            <div class="form-check form-switch">
+                                <input asp-for="IsPreOrder" class="form-check-input" />
+                                <label asp-for="IsPreOrder" class="form-check-label">
+                                    Available for Pre-Order
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-save"></i> Create Product
+                </button>
+
+            </form>
+
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,292 @@
+﻿@model IEnumerable<OtakuOrbit.Models.CartItem>
+
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4"><i class="fas fa-shopping-cart me-2"></i>Shopping Cart</h1>
+
+    @* Alerts (preserved) *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        @* Improved Empty Cart UI *@
+        <div class="text-center py-6">
+            <div class="mb-4">
+                <i class="fas fa-shopping-basket fa-6x text-muted"></i>
+            </div>
+            <h3 class="mb-2">Your cart is empty</h3>
+            <p class="text-muted mb-4">Add some awesome anime merchandise to get started!</p>
+            <a href="/Products" class="btn btn-lg btn-primary">Browse Products</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <!-- Items -->
+            <div class="col-lg-8">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Cart Items <small class="text-muted">(@ViewBag.CartCount)</small></h5>
+                    <div class="d-flex gap-2">
+                        <a href="/Products" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-arrow-left me-1"></i> Continue Shopping
+                        </a>
+
+                        <form method="post" asp-action="Clear" asp-controller="Cart" onsubmit="return confirm('Clear entire cart?');" class="m-0">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-trash me-1"></i> Clear Cart
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    @foreach (var item in Model)
+                    {
+                        <div class="col-12">
+                            <div class="card cart-item-card shadow-sm">
+                                <div class="card-body p-3 d-flex gap-3 align-items-center flex-column flex-md-row">
+                                    <div class="product-thumb flex-shrink-0">
+                                        <img src="@item.Product.ImageUrl"
+                                             alt="@item.Product.Name"
+                                             class="rounded object-fit-cover"
+                                             style="width:120px;height:100px;"
+                                             onerror="this.src='/images/default-product.png'">
+                                    </div>
+
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="mb-1">@item.Product.Name</h6>
+                                                <small class="text-muted">@item.Product.ProductType</small>
+                                                <div class="mt-2 small text-muted">SKU: @item.Product?.Id</div>
+                                            </div>
+
+                                            <div class="text-end d-none d-md-block">
+                                                <div class="h5 mb-1">@item.Product.Price.ToString("C")</div>
+                                                <div class="small text-muted">Unit price</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex justify-content-between align-items-center mt-3 flex-column flex-sm-row gap-2">
+                                            <div class="d-flex align-items-center gap-2">
+                                                @* Quantity form (keeps original Update action) *@
+                                                <form method="post" asp-action="Update" asp-controller="Cart" class="d-flex align-items-center" data-item-id="@item.Id">
+                                                    <input type="hidden" name="id" value="@item.Id" />
+                                                    <div class="input-group quantity-stepper" style="width:135px;">
+                                                        <button type="button" class="btn btn-outline-secondary btn-sm stepper-decrease" aria-label="Decrease">-</button>
+                                                        <input type="number"
+                                                               name="quantity"
+                                                               value="@item.Quantity"
+                                                               min="1"
+                                                               max="100"
+                                                               step="1"
+                                                               class="form-control form-control-sm text-center no-spinner"
+                                                               oninput="this.value = this.value.replace(/[^0-9]/g,'');" />
+                                                        <button type="button" class="btn btn-outline-secondary btn-sm stepper-increase" aria-label="Increase">+</button>
+                                                    </div>
+                                                </form>
+
+                                                @* Remove form preserved *@
+                                                <form method="post" asp-action="Remove" asp-controller="Cart" onsubmit="return confirm('Remove this item from cart?');" class="m-0">
+                                                    <input type="hidden" name="id" value="@item.Id" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Remove item">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+
+                                            <div class="text-end">
+                                                <div class="h5 mb-1">@item.TotalPrice.ToString("C")</div>
+                                                <div class="small text-muted">Total</div>
+                                                <a href="/Products/Details/@item.Product.Id" class="d-block small mt-1">View product</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @* Optional: coupon / promo placeholder (keeps layout) *@
+                <div class="card mt-3 shadow-sm">
+                    <div class="card-body d-flex flex-column flex-md-row gap-3 align-items-center">
+                        <div class="flex-grow-1">
+                            <label for="coupon" class="form-label mb-1">Have a coupon?</label>
+                            <input id="coupon" class="form-control form-control-sm" placeholder="Enter coupon code" />
+                        </div>
+                        <button class="btn btn-outline-primary btn-sm">Apply</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="col-lg-4">
+                <div class="card summary-card sticky-top shadow" style="top:20px;">
+                    <div class="card-body">
+                        <h5 class="mb-3">Order Summary</h5>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal (@ViewBag.CartCount items)</span>
+                            <strong>@ViewBag.CartTotal.ToString("C")</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Shipping</span>
+                            <span class="text-muted">Calculated at checkout</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tax</span>
+                            <span class="text-muted">Calculated at checkout</span>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0">Estimated Total</h5>
+                            <h5 class="mb-0">@ViewBag.CartTotal.ToString("C")</h5>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            @if (ViewBag.IsLoggedIn == true)
+                            {
+                                <!-- Logged in -->
+                                <a asp-controller="Checkout" asp-action="Index" class="btn btn-success btn-lg">
+                                    <i class="fas fa-lock me-2"></i> Proceed to Checkout
+                                </a>
+                            }
+                            else
+                            {
+                                <!-- Not logged in -->
+                                <a asp-controller="Auth"
+                                   asp-action="Login"
+                                   asp-route-returnUrl="/Checkout"
+                                   class="btn btn-success btn-lg">
+                                    <i class="fas fa-lock me-2"></i> Login to Checkout
+                                </a>
+                                <small class="text-muted mt-1">
+                                    You need an account to complete your purchase.
+                                </small>
+                            }
+
+                            <a href="/Products" class="btn btn-outline-primary">
+                                <i class="fas fa-plus me-1"></i> Add More Items
+                            </a>
+                        </div>
+
+
+                        <div class="mt-3 small text-muted">
+                            <i class="fas fa-shield-alt text-success me-1"></i> Secure Checkout — Your payment information is encrypted and secure.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    /* Layout & card polish */
+    .cart-item-card {
+        border-radius: 12px;
+        transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+        .cart-item-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(20,20,40,.06);
+        }
+
+    .product-thumb img {
+        border-radius: 8px;
+        object-fit: cover;
+    }
+
+    .quantity-stepper .form-control {
+        border-left: 0;
+        border-right: 0;
+    }
+
+    .quantity-stepper .btn {
+        width: 36px;
+        border-radius: 6px;
+    }
+
+    .summary-card {
+        border-radius: 12px;
+    }
+    /* Remove number input spinners (Chrome, Edge, Safari) */
+    .no-spinner::-webkit-outer-spin-button,
+    .no-spinner::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    /* Remove spinners in Firefox */
+    .no-spinner {
+        -moz-appearance: textfield;
+    }
+
+
+    
+</style>
+
+<script>
+    // Quantity stepper: increments/decrements and auto-submits the Update form
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.quantity-stepper').forEach(function (group) {
+            const decrease = group.querySelector('.stepper-decrease');
+            const increase = group.querySelector('.stepper-increase');
+            const input = group.querySelector('input[type="number"]');
+
+            decrease?.addEventListener('click', function () {
+                let val = parseInt(input.value || 1, 10);
+                if (isNaN(val)) val = 1;
+                if (val > parseInt(input.min || 1, 10)) {
+                    input.value = val - 1;
+                    submitParentForm(group);
+                }
+            });
+
+            increase?.addEventListener('click', function () {
+                let val = parseInt(input.value || 1, 10);
+                if (isNaN(val)) val = 1;
+                if (val < parseInt(input.max || 100, 10)) {
+                    input.value = val + 1;
+                    submitParentForm(group);
+                }
+            });
+
+            // submit on manual change (after user types)
+            input?.addEventListener('change', function () {
+                if (parseInt(input.value || 1, 10) < parseInt(input.min || 1, 10)) input.value = input.min || 1;
+                if (parseInt(input.value || 1, 10) > parseInt(input.max || 100, 10)) input.value = input.max || 100;
+                submitParentForm(group);
+            });
+        });
+
+        function submitParentForm(el) {
+            // find nearest form (the Update form)
+            const form = el.closest('form');
+            if (form) form.submit();
+        }
+    });
+</script>

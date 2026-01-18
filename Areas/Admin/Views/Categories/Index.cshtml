@@ -1,0 +1,92 @@
+﻿@model IEnumerable<OtakuOrbit.Models.Category>
+
+@{
+    ViewData["Title"] = "Manage Categories";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+
+    <h2 class="mb-4"><i class="fas fa-tags"></i> Categories</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="mb-3">
+        <a href="/Admin/Categories/Create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Category
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">All Categories</h5>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Icon</th>
+                        <th>Products</th>
+                        <th style="width: 150px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var category in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@category.Name</td>
+
+                            <td>
+                                @if (string.IsNullOrWhiteSpace(category.Description))
+                                {
+                                    <span class="text-muted fst-italic">No description</span>
+                                }
+                                else
+                                {
+                                    @(category.Description.Length > 50
+                                                                ? category.Description.Substring(0, 50) + "..."
+                                                                : category.Description)
+                                                        }
+                            </td>
+
+                            <td>
+                                <i class="@category.IconClass fa-lg"></i>
+                                <span class="text-muted small d-block">@category.IconClass</span>
+                            </td>
+
+                            <td>
+                                <span class="badge bg-info">
+                                    @(category.Products != null ? category.Products.Count : 0)
+                                </span>
+                            </td>
+
+
+                            <td>
+                                <a href="/Admin/Categories/Edit/@category.Id" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+
+                                <a href="/Admin/Categories/Delete/@category.Id" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>

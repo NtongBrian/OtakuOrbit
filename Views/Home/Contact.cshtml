@@ -1,0 +1,99 @@
+﻿@model OtakuOrbit.Models.ContactViewModel
+
+@{
+    ViewData["Title"] = "Contact";
+    Layout = "_Layout";
+}
+
+<div class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h3 class="card-title mb-3">Contact Us</h3>
+                        <p class="text-muted">Have a question about an order or a product? Send us a message and we'll reply within 48 hours.</p>
+
+                        <form asp-action="Contact" method="post" novalidate>
+                            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="Name" class="form-label">Your name</label>
+                                    <input asp-for="Name" class="form-control" />
+                                    <span asp-validation-for="Name" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Email" class="form-label">Email address</label>
+                                    <input asp-for="Email" class="form-control" />
+                                    <span asp-validation-for="Email" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-12">
+                                    <label asp-for="Phone" class="form-label">Phone (optional)</label>
+                                    <input asp-for="Phone" class="form-control" />
+                                    <span asp-validation-for="Phone" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-12">
+                                    <label asp-for="Message" class="form-label">Message</label>
+                                    <textarea asp-for="Message" rows="6" class="form-control"></textarea>
+                                    <span asp-validation-for="Message" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-12 d-flex justify-content-between align-items-center">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-paper-plane"></i> Send Message
+                                    </button>
+
+                                    <small class="text-muted">Or reach us at <a href="mailto:hello@otakuorbit.example">hello@otakuorbit.example</a></small>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Optional: contact info cards -->
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="card border-0">
+                            <div class="card-body text-center">
+                                <i class="fas fa-map-marker-alt fa-2x mb-2"></i>
+                                <h6>Location</h6>
+                                <p class="small text-muted mb-0">Toronto, ON</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card border-0">
+                            <div class="card-body text-center">
+                                <i class="fas fa-envelope fa-2x mb-2"></i>
+                                <h6>Email</h6>
+                                <p class="small text-muted mb-0">hello@otakuorbit.example</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card border-0">
+                            <div class="card-body text-center">
+                                <i class="fas fa-phone fa-2x mb-2"></i>
+                                <h6>Support</h6>
+                                <p class="small text-muted mb-0">Mon–Fri, 9am–6pm</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

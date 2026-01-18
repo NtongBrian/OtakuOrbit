@@ -1,0 +1,256 @@
+﻿@model OtakuOrbit.Models.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Checkout";
+    var startYear = DateTime.Now.Year;
+}
+
+<div class="container py-4">
+    <h1 class="mb-4"><i class="fas fa-shopping-bag me-2"></i>Checkout</h1>
+
+    <div class="row g-4">
+        <!-- Checkout Form (left, wider) -->
+        <div class="col-lg-7 order-lg-1">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0"><i class="fas fa-truck-fast me-2 text-primary"></i>Shipping & Payment</h5>
+                </div>
+
+                <div class="card-body">
+                    <form asp-action="Process" method="post" novalidate>
+                        @Html.AntiForgeryToken()
+
+                        @* Hidden fields for client-side card preview *@
+                        <input asp-for="CardBrand" type="hidden" id="CardBrand" />
+                        <input asp-for="CardLast4" type="hidden" id="CardLast4" />
+
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="alert alert-danger">
+                                <strong>⚠️ Please fix the following errors:</strong>
+                                <ul class="mt-2 mb-0">
+                                    @foreach (var entry in ViewData.ModelState)
+                                    {
+                                        foreach (var error in entry.Value.Errors)
+                                        {
+                                            <li>@error.ErrorMessage</li>
+                                        }
+                                    }
+                                </ul>
+                            </div>
+                        }
+
+                        <section class="mb-4">
+                            <h6 class="fw-semibold mb-3"><i class="fas fa-map-marker-alt me-2 text-secondary"></i>Shipping Details</h6>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="FullName" class="form-label">Full name *</label>
+                                    <input asp-for="FullName" class="form-control form-control-lg" placeholder="E.g. Jane Doe" />
+                                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Email" class="form-label">Email *</label>
+                                    <input asp-for="Email" type="email" class="form-control form-control-lg" placeholder="you@example.com" />
+                                    <span asp-validation-for="Email" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Phone" class="form-label">Phone *</label>
+                                    <input asp-for="Phone" class="form-control" placeholder="+1 (555) 123-4567" />
+                                    <span asp-validation-for="Phone" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Address" class="form-label">Address *</label>
+                                    <input asp-for="Address" class="form-control" placeholder="Street address, apartment, suite, etc." />
+                                    <span asp-validation-for="Address" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label asp-for="City" class="form-label">City *</label>
+                                    <input asp-for="City" class="form-control" />
+                                    <span asp-validation-for="City" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label asp-for="PostalCode" class="form-label">Postal code *</label>
+                                    <input asp-for="PostalCode" class="form-control" placeholder="A1A 1A1" />
+                                    <span asp-validation-for="PostalCode" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label asp-for="Country" class="form-label">Country *</label>
+                                    <input asp-for="Country" class="form-control" value="Canada" />
+                                    <span asp-validation-for="Country" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="mb-4">
+                            <h6 class="fw-semibold mb-3"><i class="fas fa-credit-card me-2 text-secondary"></i>Payment Details</h6>
+
+                            <div class="mb-3">
+                                <label asp-for="CardholderName" class="form-label">Name on card *</label>
+                                <input asp-for="CardholderName" class="form-control" placeholder="Exactly as on card" />
+                                <span asp-validation-for="CardholderName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="row g-3 align-items-center">
+                                <div class="col-md-8">
+                                    <label asp-for="CardNumber" class="form-label">Card number *</label>
+                                    <div class="input-group input-group-lg">
+                                        <input asp-for="CardNumber" id="cardNumber" class="form-control" maxlength="23" autocomplete="off" />
+                                        <span class="input-group-text bg-white border-start-0" id="cardBrand" style="min-width:56px;">
+                                            <i class="far fa-credit-card text-muted"></i>
+                                        </span>
+                                    </div>
+                                    <span asp-validation-for="CardNumber" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Security</label>
+                                    <div class="d-flex gap-2">
+                                        <div style="flex:1">
+                                            <label asp-for="CVV" class="form-label visually-hidden">CVV</label>
+                                            <input asp-for="CVV" class="form-control" placeholder="123" maxlength="4" />
+                                            <span asp-validation-for="CVV" class="text-danger small"></span>
+                                        </div>
+
+                                        <div style="width:120px">
+                                            <label asp-for="ExpiryMonth" class="form-label visually-hidden">Exp</label>
+                                            <div class="d-flex gap-2">
+                                                <select asp-for="ExpiryMonth" class="form-select">
+                                                    <option value="">MM</option>
+                                                    @for (int i = 1; i <= 12; i++)
+                                                    {
+                                                        <option value="@i">@i.ToString("00")</option>
+                                                    }
+                                                </select>
+
+                                                <select asp-for="ExpiryYear" class="form-select">
+                                                    <option value="">YY</option>
+                                                    @for (int i = startYear; i <= startYear + 8; i++)
+                                                    {
+                                                        <option value="@i">@i</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            <span asp-validation-for="ExpiryMonth" class="text-danger small d-block"></span>
+                                            <span asp-validation-for="ExpiryYear" class="text-danger small d-block"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 d-flex align-items-center gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="true" id="saveInfo" name="SavePayment" @(Model.SavePayment ? "checked" : "") />
+                                    <label class="form-check-label small" for="saveInfo">Save payment for faster checkout</label>
+                                </div>
+
+                                <div class="text-muted small ms-auto">
+                                    <i class="fas fa-lock text-success me-1"></i> Secure payments powered by PCI-compliant processor
+                                </div>
+                            </div>
+                        </section>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-lock me-2"></i>Complete Purchase — @Model.Total.ToString("C")
+                            </button>
+                            <a href="/Cart" class="btn btn-link mt-2"><i class="fas fa-arrow-left me-1"></i>Back to cart</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary (right, sticky on desktop) -->
+        <div class="col-lg-5 order-lg-2">
+            <div class="card shadow-sm sticky-top" style="top:20px;">
+                <div class="card-header bg-primary text-white d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>Order Summary</h5>
+                    <span class="small">@Model.CartItems?.Count() ?? 0 items</span>
+                </div>
+
+                <div class="card-body">
+                    <ul class="list-unstyled mb-3">
+                        @foreach (var item in Model.CartItems)
+                        {
+                            <li class="d-flex align-items-center py-2 border-bottom">
+                                <img src="@item.Product.ImageUrl" onerror="this.src='/images/default-product.png'" alt="@item.Product.Name" style="width:56px;height:56px;object-fit:cover;border-radius:8px" class="me-3" />
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between">
+                                        <div class="small fw-semibold">@item.Product.Name</div>
+                                        <div class="small text-muted">@item.TotalPrice.ToString("C")</div>
+                                    </div>
+                                    <div class="small text-muted">@item.Quantity × @item.Product.Price.ToString("C")</div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <div class="text-muted">Subtotal</div>
+                        <div class="fw-semibold">@Model.Subtotal.ToString("C")</div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <div class="text-muted">Shipping</div>
+                        <div class="text-muted">@Model.ShippingCost.ToString("C")</div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <div class="text-muted">Tax (@(Model.TaxRate * 100))%</div>
+                        <div class="text-muted">@Model.Tax.ToString("C")</div>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="h5 mb-0">Total</div>
+                        <div class="h5 text-primary mb-0">@Model.Total.ToString("C")</div>
+                    </div>
+
+                    <div class="alert alert-light small mb-0">
+                        <i class="fas fa-info-circle me-1"></i>
+                        By completing your purchase you agree to our <a href="/terms">Terms of Service</a>.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<style>
+    .card {
+        border-radius: 12px;
+    }
+
+    .sticky-top {
+        z-index: 2;
+    }
+
+    .input-group-text {
+        border-left: 0;
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    .list-unstyled img {
+        object-fit: cover;
+    }
+
+    .form-control-lg {
+        padding: .625rem .75rem;
+        font-size: 1.02rem;
+    }
+
+    .btn-lg {
+        padding: .6rem 1rem;
+        font-size: 1rem;
+    }
+</style>

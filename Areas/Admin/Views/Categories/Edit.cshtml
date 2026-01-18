@@ -1,0 +1,54 @@
+﻿@model OtakuOrbit.Models.Category
+
+@{
+    ViewData["Title"] = "Edit Category";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+
+    <h2 class="mb-4"><i class="fas fa-edit"></i> Edit Category</h2>
+
+    <a href="/Admin/Categories" class="btn btn-secondary mb-3">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            <form asp-action="Edit" method="post">
+
+                <input type="hidden" asp-for="Id" />
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-bold"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-bold"></label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="IconClass" class="form-label fw-bold">Font Awesome Icon Class</label>
+                    <input asp-for="IconClass" class="form-control" />
+                    <small class="text-muted">Example: <strong>fa-solid fa-tag</strong></small>
+                    <span asp-validation-for="IconClass" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-warning">
+                    <i class="fas fa-save"></i> Update
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

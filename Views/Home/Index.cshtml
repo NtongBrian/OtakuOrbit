@@ -1,0 +1,407 @@
+﻿@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Otaku Orbit - Anime Merchandise Store";
+}
+
+<!-- Page: Otaku Orbit — polished full design with improved cards, quick-view modal, and preserved functionality -->
+<!-- Hero Banner -->
+<section class="py-5">
+    <div class="container">
+        <div class="hero rounded-4 overflow-hidden position-relative" style="background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.35)), url('/images/default-product.png'); background-size: cover; background-position:center;">
+            <div class="row g-0 align-items-center">
+                <div class="col-lg-8 p-5 text-white">
+                    <h1 class="display-5 fw-bold mb-3">🎌 Welcome to Otaku Orbit</h1>
+                    <p class="lead mb-4">Your ultimate destination for authentic anime merchandise, collectibles, and apparel.</p>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <a href="/Products" class="btn btn-danger btn-lg shadow-sm">Shop Now</a>
+                        <a href="#featured" class="btn btn-outline-light btn-lg shadow-sm">Browse Collections</a>
+                    </div>
+                </div>
+                <div class="col-lg-4 d-none d-lg-flex justify-content-center align-items-center p-4">
+                    <div class="hero-icon display-1 text-white" aria-hidden="true" style="font-size:5rem">🛍</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<main class="mb-5">
+
+    <!-- Categories Section -->
+    <section class="container mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h3 mb-0">✨ Browse by Category</h2>
+            <small class="text-muted">Discover curated collections</small>
+        </div>
+
+        <div class="row g-4">
+            @if (ViewBag.Categories != null)
+            {
+                foreach (var category in ViewBag.Categories)
+                {
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <a href="/Products?category=@category.Id" class="card category-card h-100 text-decoration-none text-body shadow-sm">
+                            <div class="card-body d-flex flex-column align-items-center text-center p-4">
+                                <div class="category-icon rounded-circle d-flex align-items-center justify-content-center mb-3" style="width:72px;height:72px;background:linear-gradient(180deg,#fff,#f8f9fa);box-shadow:0 6px 18px rgba(20,20,40,.04);">
+                                    @if (!string.IsNullOrEmpty(category.IconClass))
+                                    {
+                                        <i class="@category.IconClass" style="font-size:1.6rem;color:#6f42c1"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="fas fa-tag" style="font-size:1.2rem;color:#6f42c1"></i>
+                                    }
+                                </div>
+
+                                <h5 class="mb-1">@category.Name</h5>
+                                <p class="small text-muted mb-3">@category.Description</p>
+                                <span class="btn btn-sm btn-outline-primary">Browse</span>
+                            </div>
+                        </a>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center">
+                    <p class="text-muted">No categories available yet.</p>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- Featured Products Section -->
+    <section class="container mb-5" id="featured">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h3 mb-0">🔥 Featured Products</h2>
+            <a href="/Products" class="btn btn-outline-danger">View All Products →</a>
+        </div>
+
+        @if (ViewBag.FeaturedProducts != null && ViewBag.FeaturedProducts.Count > 0)
+        {
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-3 g-4">
+                @foreach (var product in ViewBag.FeaturedProducts)
+                {
+                    <div class="col">
+                        <article class="card product-card h-100 shadow-sm" data-product-id="@product.Id"
+                                 data-name="@Html.Raw(Html.Encode(product.Name ?? ""))"
+                                 data-price="@product.Price.ToString("F2")"
+                                 data-desc="@Html.Raw(Html.Encode(product.Description ?? ""))"
+                                 data-image="@product.ImageUrl"
+                                 data-category="@product.Category?.Name"
+                                 data-stock="@product.StockQuantity">
+                            <!-- Image area -->
+                            <div class="position-relative product-media" style="height:260px; overflow:hidden;">
+                                <img src="@product.ImageUrl" alt="@product.Name" onerror="this.src='/images/default-product.png'" class="w-100 h-100 object-fit-cover">
+                                @if (product.IsLimitedEdition)
+                                {
+                                    <span class="badge bg-gradient-limited position-absolute top-0 end-0 m-3">Limited</span>
+                                }
+
+                                <!-- Floating action buttons -->
+                                <div class="media-actions position-absolute top-50 start-50 translate-middle d-flex gap-2">
+                                    <button class="btn btn-sm btn-light quick-view-btn shadow" data-bs-toggle="modal" data-bs-target="#quickViewModal" aria-label="Quick view @product.Name">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+
+                                    @if (product.StockQuantity > 0)
+                                    {
+                                        <form method="post" action="/Cart/Add" class="m-0">
+                                            <input type="hidden" name="productId" value="@product.Id" />
+                                            <input type="hidden" name="quantity" value="1" />
+                                            <button type="submit" class="btn btn-sm btn-primary shadow" aria-label="Add @product.Name to cart">
+                                                <i class="fas fa-cart-plus"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-sm btn-secondary shadow" disabled aria-label="Out of stock">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Card body -->
+                            <div class="card-body d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div class="me-2">
+                                        <h5 class="card-title mb-1 text-truncate">@product.Name</h5>
+                                        <small class="text-muted">@product.ProductType</small>
+                                    </div>
+                                    <span class="badge category-pill">@product.Category?.Name</span>
+                                </div>
+
+                                <p class="card-text text-muted small mb-3">
+                                    @(product.Description != null && product.Description.Length > 110 ? product.Description.Substring(0, 110) + "…" : product.Description)
+                                </p>
+
+                                <div class="mt-auto d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="h5 mb-0">@product.Price.ToString("C")</div>
+                                        <small class="d-block text-muted">
+                                            @if (product.StockQuantity > 10)
+                                            {
+                                                <span class="text-success"><i class="fas fa-check-circle"></i> In stock</span>
+                                            }
+                                            else if (product.StockQuantity > 0)
+                                            {
+                                                <span class="text-warning"><i class="fas fa-exclamation-circle"></i> Low stock</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-danger"><i class="fas fa-times-circle"></i> Out of stock</span>
+                                            }
+                                        </small>
+                                    </div>
+
+                                    <div class="d-flex align-items-center gap-2">
+                                        <a href="/Products/Details/@product.Id" class="btn btn-sm btn-outline-secondary">View</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                <h5>No featured products yet!</h5>
+                <p>Products will be added soon.</p>
+            </div>
+        }
+    </section>
+
+    <!-- Anime Series Showcase -->
+    <section class="bg-light py-5 mb-5">
+        <div class="container">
+            <h2 class="h3 text-center mb-4">📺 Popular Anime Series</h2>
+
+            <div class="row g-4">
+                @if (ViewBag.AnimeSeries != null && ViewBag.AnimeSeries.Count > 0)
+                {
+                    foreach (var series in ViewBag.AnimeSeries)
+                    {
+                        <div class="col-6 col-md-3">
+                            <div class="card series-card h-100 text-center shadow-sm">
+                                <div class="card-body p-3 d-flex flex-column justify-content-center">
+                                    <h5 class="card-title mb-1">@series.Title</h5>
+                                    <p class="card-text text-muted small mb-3">@series.Description</p>
+                                    <a href="/Products?series=@series.Id" class="btn btn-sm btn-outline-dark">Shop Collection</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12 text-center">
+                        <p class="text-muted">No anime series added yet.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="container mb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="cta p-5 rounded-4 text-white" style="background:linear-gradient(90deg,#6f42c1,#ff7a59);">
+                    <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+                        <div>
+                            <h3 class="mb-1">Ready to Start Your Collection?</h3>
+                            <p class="mb-0">Join thousands of anime fans who shop at Otaku Orbit for authentic merchandise.</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="/Products" class="btn btn-light btn-lg">Browse All Products</a>
+                            <a href="/Products/Create" class="btn btn-outline-light btn-lg">Sell Your Items</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Quick View Modal (re-usable) -->
+<div class="modal fade" id="quickViewModal" tabindex="-1" aria-labelledby="quickViewLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <img id="qv-image" src="/images/default-product.png" alt="Product image" class="img-fluid rounded">
+                    </div>
+
+                    <div class="col-md-6 d-flex flex-column">
+                        <h4 id="qv-name" class="mb-1"></h4>
+                        <small id="qv-category" class="text-muted mb-3"></small>
+                        <div id="qv-price" class="h4 text-primary mb-3"></div>
+                        <p id="qv-desc" class="text-muted small flex-grow-1"></p>
+
+                        <div class="d-flex gap-2 align-items-center mt-3">
+                            <form method="post" action="/Cart/Add" id="qv-add-form" class="d-flex gap-2 align-items-center m-0">
+                                <input type="hidden" name="productId" id="qv-productId" value="">
+                                <input type="number" name="quantity" id="qv-qty" value="1" min="1" class="form-control form-control-sm" style="width:90px;">
+                                <button type="submit" class="btn btn-primary btn-sm">Add to Cart</button>
+                            </form>
+                            <a id="qv-details-link" class="btn btn-outline-secondary btn-sm" href="#">Open details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-link text-muted" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Utilities & card styles */
+    .object-fit-cover {
+        object-fit: cover;
+    }
+
+    .category-card {
+        border-radius: 12px;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+        .category-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(40,40,60,.06);
+        }
+
+    .product-card {
+        border-radius: 12px;
+        overflow: hidden;
+        transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 48px rgba(20,20,40,.08);
+        }
+
+    .series-card {
+        border-radius: 12px;
+        transition: transform .2s ease;
+    }
+
+        .series-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(40,40,60,.04);
+        }
+
+    .product-media {
+        background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(0,0,0,.03));
+        position: relative;
+    }
+
+        .product-media img {
+            transition: transform .35s ease;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .product-card:hover .product-media img {
+        transform: scale(1.03);
+    }
+
+    .media-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transform: translateY(-8px) scale(.98);
+        transition: all .18s ease;
+    }
+
+    .product-card:hover .media-actions {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    .badge.bg-gradient-limited {
+        background: linear-gradient(90deg,#ff416c,#ff8b00);
+        color: #fff;
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-weight: 600;
+    }
+
+    .category-pill {
+        background: rgba(111,66,193,0.08);
+        color: #6f42c1;
+        border-radius: 10px;
+        padding: 6px 10px;
+        font-weight: 600;
+        font-size: .85rem;
+    }
+
+    .cta {
+        box-shadow: 0 12px 40px rgba(15,23,42,.12);
+    }
+
+    /* responsive tweaks */
+</style>
+
+<script>
+    // Quick View: populate modal from product card data attributes
+    (() => {
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('.quick-view-btn')) {
+                const btn = e.target.closest('.quick-view-btn');
+                const card = btn.closest('.product-card');
+                if (!card) return;
+
+                const id = card.getAttribute('data-product-id') || '';
+                const name = card.getAttribute('data-name') || '';
+                const price = card.getAttribute('data-price') || '';
+                const desc = card.getAttribute('data-desc') || '';
+                const image = card.getAttribute('data-image') || '/images/default-product.png';
+                const category = card.getAttribute('data-category') || '';
+                const stock = card.getAttribute('data-stock') || '';
+
+                // populate modal
+                const qvImage = document.getElementById('qv-image');
+                const qvName = document.getElementById('qv-name');
+                const qvCategory = document.getElementById('qv-category');
+                const qvPrice = document.getElementById('qv-price');
+                const qvDesc = document.getElementById('qv-desc');
+                const qvProductId = document.getElementById('qv-productId');
+                const qvDetailsLink = document.getElementById('qv-details-link');
+
+                qvImage.src = image;
+                qvImage.alt = name;
+                qvName.textContent = name;
+                qvCategory.textContent = category;
+                qvPrice.textContent = price ? (parseFloat(price).toLocaleString(undefined, { style: 'currency', currency: 'USD' })) : '';
+                qvDesc.textContent = desc;
+                qvProductId.value = id;
+                qvDetailsLink.href = '/Products/Details/' + id;
+            }
+        });
+
+        // Reset modal on hide (Bootstrap fires 'hidden.bs.modal')
+        const qvModal = document.getElementById('quickViewModal');
+        if (qvModal) {
+            qvModal.addEventListener('hidden.bs.modal', function () {
+                document.getElementById('qv-image').src = '/images/default-product.png';
+                document.getElementById('qv-name').textContent = '';
+                document.getElementById('qv-category').textContent = '';
+                document.getElementById('qv-price').textContent = '';
+                document.getElementById('qv-desc').textContent = '';
+            });
+        }
+    })();
+</script>
